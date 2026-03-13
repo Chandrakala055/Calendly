@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Studio Consultation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: white; border-radius: 16px; padding: 40px;
+            max-width: 580px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    h1 { color: #1a3a6e; font-size: 26px; margin-bottom: 6px; }
+    .subtitle { color: #777; font-size: 14px; margin-bottom: 30px; }
+    label { display: block; font-weight: 600; font-size: 13px; color: #444;
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    select, input[type="text"], input[type="email"] {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #ddd;
+      border-radius: 8px; font-size: 15px; margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus { outline: none; border-color: #1a56a0; }
+    .studio-info { background: #f0f4fa; border-left: 4px solid #1a56a0;
+                   padding: 12px 16px; border-radius: 0 8px 8px 0;
+                   margin-bottom: 20px; font-size: 13px; color: #444; }
+    .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr);
+                  gap: 8px; margin-bottom: 20px; }
+    .slot-btn { padding: 10px 8px; border: 1.5px solid #ddd; border-radius: 8px;
+                background: white; cursor: pointer; font-size: 13px;
+                text-align: center; transition: all 0.15s; color: #333; }
+    .slot-btn:hover { border-color: #1a56a0; color: #1a56a0; background: #f0f4fa; }
+    .slot-btn.selected { border-color: #1a56a0; background: #1a56a0;
+                          color: white; font-weight: 600; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn { width: 100%; padding: 14px; background: #1a56a0; color: white;
+           border: none; border-radius: 8px; font-size: 16px; font-weight: bold;
+           cursor: pointer; transition: background 0.2s; margin-top: 4px; }
+    .btn:hover:not(:disabled) { background: #1a3a6e; }
+    .btn:disabled { background: #b0bec5; cursor: not-allowed; }
+    .loading { text-align: center; color: #999; padding: 20px; font-size: 14px; }
+    .error { color: #c62828; font-size: 13px; margin: -12px 0 14px; }
+    .success-card { text-align: center; padding: 10px 0; }
+    .success-card .icon { font-size: 52px; margin-bottom: 12px; }
+    .success-card h2 { color: #2e7d32; font-size: 22px; margin-bottom: 8px; }
+    .success-card p { color: #555; font-size: 14px; margin-bottom: 6px; }
+    .success-links { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+    .success-links a { padding: 8px 20px; border-radius: 8px; text-decoration: none;
+                       font-size: 14px; font-weight: 600; }
+    .link-cancel { background: #fdecea; color: #c62828; border: 1px solid #ef9a9a; }
+    .link-reschedule { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+    .step-label { font-size: 11px; color: #aaa; text-transform: uppercase;
+                  letter-spacing: 1px; margin-bottom: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Book a Studio Consultation</h1>
+  <p class="subtitle">Schedule an in-person consultation with our executives across India</p>
+
+  <div id="bookingForm">
+    <!-- Step 1: City -->
+    <div class="step-label">Step 1 — Select Location</div>
+    <label for="citySelect">Studio City</label>
+    <select id="citySelect">
+      <option value="">-- Choose a City --</option>
+    </select>
+    <div id="studioInfo" class="studio-info hidden"></div>
+
+    <hr class="divider">
+
+    <!-- Step 2: Slot -->
+    <div id="step2" class="hidden">
+      <div class="step-label">Step 2 — Pick a Time</div>
+      <label>Available Slots (IST)</label>
+      <div id="slotsContainer">
+        <div class="loading">⏳ Loading slots...</div>
+      </div>
+      <hr class="divider">
+    </div>
+
+    <!-- Step 3: Details -->
+    <div id="step3" class="hidden">
+      <div class="step-label">Step 3 — Your Details</div>
+      <div class="input-row">
+        <div>
+          <label for="nameInput">Full Name</label>
+          <input type="text" id="nameInput" placeholder="Priya Sharma">
+        </div>
+        <div>
+          <label for="emailInput">Email Address</label>
+          <input type="email" id="emailInput" placeholder="priya@example.com">
+        </div>
+      </div>
+      <div id="errorMsg" class="error hidden"></div>
+      <button class="btn" id="bookBtn" onclick="submitBooking()" disabled>
+        Confirm Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div id="successState" class="success-card hidden">
+    <div class="icon">✅</div>
+    <h2>Booking Confirmed!</h2>
+    <p id="confirmName"></p>
+    <p id="confirmSlot"></p>
+    <p id="confirmStudio"></p>
+    <p style="margin-top:10px;color:#999;font-size:13px;">A confirmation email has been sent to you.</p>
+    <div class="success-links">
+      <a id="cancelLink" href="#" class="link-cancel" target="_blank">❌ Cancel Booking</a>
+      <a id="rescheduleLink" href="#" class="link-reschedule" target="_blank">🔄 Reschedule</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '';
+  let selectedSlot = null;
+  let selectedCity = null;
+
+  // Load cities
+  async function loadCities() {
+    const res = await fetch(`${API}/api/cities/`);
+    const data = await res.json();
+    const select = document.getElementById('citySelect');
+    data.cities.forEach(city => {
+      const opt = document.createElement('option');
+      opt.value = city.id;
+      opt.textContent = city.name;
+      opt.dataset.address = city.address;
+      opt.dataset.name = city.name;
+      select.appendChild(opt);
+    });
+  }
+
+  // City change → load slots
+  document.getElementById('citySelect').addEventListener('change', async function () {
+    selectedCity = this.value;
+    if (!selectedCity) return;
+
+    const opt = this.options[this.selectedIndex];
+
+    // Show studio info
+    const infoDiv = document.getElementById('studioInfo');
+    infoDiv.textContent = '📍 ' + opt.dataset.address;
+    infoDiv.classList.remove('hidden');
+
+    // Reset
+    selectedSlot = null;
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('slotsContainer').innerHTML = '<div class="loading">⏳ Loading available slots...</div>';
+    updateBookBtn();
+
+    // Fetch slots
+    try {
+      const res = await fetch(`${API}/api/slots/?city=${selectedCity}&days=7`);
+      const data = await res.json();
+
+      if (data.error) {
+        document.getElementById('slotsContainer').innerHTML = `<p class="error">❌ ${data.error}</p>`;
+        return;
+      }
+
+      if (data.slots.length === 0) {
+        document.getElementById('slotsContainer').innerHTML = '<p style="color:#888;font-size:14px;">No slots available in the next 7 days.</p>';
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'slots-grid';
+
+      data.slots.forEach(slot => {
+        const btn = document.createElement('button');
+        btn.className = 'slot-btn';
+        const dt = new Date(slot.start_time);
+        btn.textContent = dt.toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'short', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+        btn.dataset.startTime = slot.start_time;
+        btn.onclick = function () { selectSlot(this); };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('slotsContainer').innerHTML = '';
+      document.getElementById('slotsContainer').appendChild(grid);
+    } catch (e) {
+      document.getElementById('slotsContainer').innerHTML = '<p class="error">Failed to load slots. Please try again.</p>';
+    }
+  });
+
+  function selectSlot(btn) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedSlot = btn.dataset.startTime;
+    document.getElementById('step3').classList.remove('hidden');
+    updateBookBtn();
+  }
+
+  function updateBookBtn() {
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    document.getElementById('bookBtn').disabled = !(name && email && selectedSlot);
+  }
+
+  document.getElementById('nameInput').addEventListener('input', updateBookBtn);
+  document.getElementById('emailInput').addEventListener('input', updateBookBtn);
+
+  async function submitBooking() {
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const errDiv = document.getElementById('errorMsg');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errDiv.textContent = 'Please enter a valid email address.';
+      errDiv.classList.remove('hidden');
+      return;
+    }
+    errDiv.classList.add('hidden');
+
+    const btn = document.getElementById('bookBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Booking...';
+
+    try {
+      const res = await fetch(`${API}/api/book/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ city: selectedCity, name, email, start_time: selectedSlot })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        const dt = new Date(selectedSlot);
+        const opt = document.getElementById('citySelect').options[document.getElementById('citySelect').selectedIndex];
+
+        document.getElementById('bookingForm').classList.add('hidden');
+        document.getElementById('confirmName').textContent = `👤 ${name} (${email})`;
+        document.getElementById('confirmSlot').textContent = '🕐 ' + dt.toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata', weekday: 'long', year: 'numeric',
+          month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        }) + ' IST';
+        document.getElementById('confirmStudio').textContent = '📍 ' + opt.dataset.name;
+        document.getElementById('cancelLink').href = data.booking.cancel_url || '#';
+        document.getElementById('rescheduleLink').href = data.booking.reschedule_url || '#';
+        document.getElementById('successState').classList.remove('hidden');
+      } else {
+        errDiv.textContent = data.error || 'Booking failed. Please try again.';
+        errDiv.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Confirm Booking';
+      }
+    } catch (e) {
+      errDiv.textContent = 'Network error. Please try again.';
+      errDiv.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Confirm Booking';
+    }
+  }
+
+  loadCities();
+</script>
+</body>
+</html>

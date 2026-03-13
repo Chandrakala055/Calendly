@@ -1,0 +1,322 @@
+
+{% extends "admin/base_site.html" %}
+{% load admin_urls static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrastyle %}
+<style>
+  .slots-container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .executive-info {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #417690;
+  }
+
+  .executive-info h2 {
+    margin: 0 0 10px 0;
+    color: #417690;
+  }
+
+  .executive-info p {
+    margin: 5px 0;
+    color: #666;
+  }
+
+  .booking-form {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+  }
+
+  .form-group input[type="text"],
+  .form-group input[type="email"],
+  .form-group input[type="tel"],
+  .form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #417690;
+    box-shadow: 0 0 5px rgba(65, 118, 144, 0.3);
+  }
+
+  .slots-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .slots-section h3 {
+    margin-top: 0;
+    color: #333;
+    border-bottom: 2px solid #417690;
+    padding-bottom: 10px;
+  }
+
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .slot-button {
+    padding: 12px;
+    text-align: center;
+    background: #f0f0f0;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: block;
+  }
+
+  .slot-button:hover {
+    background: #e0e0e0;
+    border-color: #999;
+  }
+
+  .slot-button.active {
+    background: #417690;
+    color: white;
+    border-color: #417690;
+  }
+
+  .slot-button.active::before {
+    content: "✓ ";
+  }
+
+  .help-text {
+    color: #666;
+    font-size: 13px;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .submit-btn {
+    background: #417690;
+    color: white;
+  }
+
+  .submit-btn:hover {
+    background: #2d536a;
+  }
+
+  .cancel-btn {
+    background: #ddd;
+    color: #333;
+  }
+
+  .cancel-btn:hover {
+    background: #ccc;
+  }
+
+  .error-message {
+    background: #fee;
+    color: #c33;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    border-left: 4px solid #c33;
+  }
+
+  .success-message {
+    background: #efe;
+    color: #3c3;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    border-left: 4px solid #3c3;
+  }
+
+  .no-slots {
+    text-align: center;
+    padding: 30px;
+    color: #999;
+    font-size: 16px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media(max-width: 600px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .slots-grid {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="slots-container">
+  <h1>{{ title }}</h1>
+
+  <div class="executive-info">
+    <h2>📋 Assignment Details</h2>
+    <p><strong>Executive:</strong> {{ executive.name }} ({{ executive.email }})</p>
+    <p><strong>Studio:</strong> {{ executive.studio.name }} - {{ executive.studio.city_id }}</p>
+    <p><strong>Current Bookings:</strong> {{ executive.booking_count }}</p>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="{% if message.tags %}{{ message.tags }}{% endif %}-message">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" class="booking-form">
+    {% csrf_token %}
+    
+    <h3>👤 Invitee Information</h3>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" name="invitee_name" required placeholder="John Doe">
+        <div class="help-text">Client's full name</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" name="invitee_email" required placeholder="john@example.com">
+        <div class="help-text">Client's email for confirmation</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="invitee_phone" placeholder="+91-98765-43210">
+        <div class="help-text">Optional: Client's contact number</div>
+      </div>
+
+      <div class="form-group">
+        <label for="pin">Postal Code</label>
+        <input type="text" id="pin" name="invitee_pin_code" placeholder="560001">
+        <div class="help-text">Optional: Client's postal code</div>
+      </div>
+    </div>
+
+    <h3>🕐 Select Available Time Slot *</h3>
+
+    {% if slots %}
+      <div class="slots-grid" id="slotsGrid">
+        {% for slot in slots %}
+          <label class="slot-button" onclick="selectSlot(this, '{{ slot.start_time }}')">
+            <input type="radio" name="start_time" value="{{ slot.start_time }}" style="display:none;">
+            <div>{{ slot.start_time|date:"d M" }}</div>
+            <div style="font-weight:bold;">{{ slot.start_time|time:"H:i" }}</div>
+          </label>
+        {% endfor %}
+      </div>
+      <input type="hidden" id="selectedSlot" name="start_time" value="">
+    {% else %}
+      <div class="no-slots">
+        📭 No available slots for the next 14 days
+      </div>
+    {% endif %}
+
+    <div class="button-group">
+      {% if slots %}
+        <button type="submit" class="submit-btn" onclick="return validateForm();">
+          ✅ Book Slot
+        </button>
+      {% endif %}
+      <a href="{% url 'admin:calendly_app_executive_changelist' %}" class="cancel-btn">
+        ← Back to Executives
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function selectSlot(element, slotTime) {
+    // Remove active class from all slots
+    document.querySelectorAll('.slot-button').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    // Add active class to clicked slot
+    element.classList.add('active');
+    // Set the hidden input
+    document.getElementById('selectedSlot').value = slotTime;
+  }
+
+  function validateForm() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const selectedSlot = document.getElementById('selectedSlot').value;
+
+    if (!name) {
+      alert('Please enter client name');
+      return false;
+    }
+    if (!email) {
+      alert('Please enter client email');
+      return false;
+    }
+    if (!selectedSlot) {
+      alert('Please select a time slot');
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

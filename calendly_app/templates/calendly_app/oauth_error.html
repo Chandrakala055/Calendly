@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Connection Failed</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; }
+    .card { background: white; border-radius: 16px; padding: 40px; max-width: 480px;
+            width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.1); text-align: center; }
+    .icon { font-size: 56px; margin-bottom: 16px; }
+    h1 { color: #c62828; font-size: 24px; margin-bottom: 8px; }
+    p { color: #555; font-size: 15px; margin-bottom: 16px; }
+    .error { background: #fdecea; padding: 12px 16px; border-radius: 8px;
+             font-size: 13px; color: #c62828; margin-bottom: 20px; }
+    a { color: #1a56a0; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">❌</div>
+  <h1>Connection Failed</h1>
+  <div class="error">{{ error }}</div>
+  <p>Please try again.</p>
+  <a href="/executive/register/">← Back to Registration</a>
+</div>
+</body>
+</html>

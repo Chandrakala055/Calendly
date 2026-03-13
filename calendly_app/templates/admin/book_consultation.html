@@ -1,0 +1,174 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Book a Consultation - Django Admin{% endblock %}
+
+{% block extrahead %}
+<style>
+    .booking-form-container {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        box-sizing: border-box;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #417690;
+        box-shadow: 0 0 0 2px rgba(65, 118, 144, 0.2);
+    }
+    .submit-row {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-start;
+        margin-top: 30px;
+    }
+    .button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    .button.submit {
+        background: #417690;
+        color: white;
+    }
+    .button.submit:hover {
+        background: #2e5266;
+    }
+    .button.cancel {
+        background: #f8f8f8;
+        color: #333;
+        border: 1px solid #ddd;
+    }
+    .button.cancel:hover {
+        background: #e8e8e8;
+    }
+    .errors {
+        color: #d32f2f;
+        background: #ffebee;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    .help-text {
+        font-size: 12px;
+        color: #666;
+        margin-top: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<div class="booking-form-container">
+    {% if form.non_field_errors %}
+        <div class="errors">
+            <strong>Error:</strong>
+            <ul>
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="id_invitee_name">{{ form.invitee_name.label }}</label>
+            {{ form.invitee_name }}
+            {% if form.invitee_name.errors %}
+                <div class="errors">{{ form.invitee_name.errors }}</div>
+            {% endif %}
+            <div class="help-text">Name of the person booking the consultation</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_invitee_email">{{ form.invitee_email.label }}</label>
+            {{ form.invitee_email }}
+            {% if form.invitee_email.errors %}
+                <div class="errors">{{ form.invitee_email.errors }}</div>
+            {% endif %}
+            <div class="help-text">Email address for confirmation and reminders</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_invitee_phone">{{ form.invitee_phone.label }}</label>
+            {{ form.invitee_phone }}
+            {% if form.invitee_phone.errors %}
+                <div class="errors">{{ form.invitee_phone.errors }}</div>
+            {% endif %}
+            <div class="help-text">Optional: Phone number</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_invitee_pin_code">{{ form.invitee_pin_code.label }}</label>
+            {{ form.invitee_pin_code }}
+            {% if form.invitee_pin_code.errors %}
+                <div class="errors">{{ form.invitee_pin_code.errors }}</div>
+            {% endif %}
+            <div class="help-text">Optional: Postal code</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_studio">{{ form.studio.label }}</label>
+            {{ form.studio }}
+            {% if form.studio.errors %}
+                <div class="errors">{{ form.studio.errors }}</div>
+            {% endif %}
+            <div class="help-text">Studio location for the consultation</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_start_time">{{ form.start_time.label }}</label>
+            {{ form.start_time }}
+            {% if form.start_time.errors %}
+                <div class="errors">{{ form.start_time.errors }}</div>
+            {% endif %}
+            <div class="help-text">Date and time in your local timezone</div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_timezone">{{ form.timezone.label }}</label>
+            {{ form.timezone }}
+            {% if form.timezone.errors %}
+                <div class="errors">{{ form.timezone.errors }}</div>
+            {% endif %}
+            <div class="help-text">Timezone for the booking (default: Asia/Kolkata)</div>
+        </div>
+
+        <div class="submit-row">
+            <button type="submit" class="button submit">📅 Book Consultation</button>
+            <a href="{% url 'admin:calendly_app_booking_changelist' %}" class="button cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

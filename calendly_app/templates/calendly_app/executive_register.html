@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Registration</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: white; border-radius: 16px; padding: 40px;
+            max-width: 480px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    h1 { color: #1a3a6e; font-size: 24px; margin-bottom: 6px; }
+    p.sub { color: #777; font-size: 14px; margin-bottom: 28px; }
+    label { display: block; font-weight: 600; font-size: 12px; color: #444;
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select { width: 100%; padding: 11px 14px; border: 1.5px solid #ddd;
+                    border-radius: 8px; font-size: 15px; margin-bottom: 18px; }
+    input:focus, select:focus { outline: none; border-color: #1a56a0; }
+    .btn { width: 100%; padding: 14px; background: #1a56a0; color: white;
+           border: none; border-radius: 8px; font-size: 16px; font-weight: bold;
+           cursor: pointer; }
+    .btn:hover { background: #1a3a6e; }
+    .error { background: #fdecea; color: #c62828; padding: 12px 16px;
+             border-radius: 8px; font-size: 14px; margin-bottom: 18px; }
+    .note { background: #e8f5e9; color: #2e7d32; padding: 12px 16px;
+            border-radius: 8px; font-size: 13px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Executive Registration</h1>
+  <p class="sub">Register and connect your Calendly to start receiving bookings</p>
+
+  {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <div class="note">
+    📌 After filling this form, you'll be redirected to Calendly to connect your account.
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <label>Full Name *</label>
+    <input type="text" name="name" placeholder="Priya Sharma" required>
+
+    <label>Email Address *</label>
+    <input type="email" name="email" placeholder="priya@yourstudio.com" required>
+
+    <label>Phone Number</label>
+    <input type="tel" name="phone" placeholder="9876543210">
+
+    <label>Studio City *</label>
+    <select name="city_id" required>
+      <option value="">-- Select your studio city --</option>
+      {% for studio in studios %}
+        <option value="{{ studio.city_id }}">{{ studio.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">Continue → Connect Calendly</button>
+  </form>
+</div>
+</body>
+</html>

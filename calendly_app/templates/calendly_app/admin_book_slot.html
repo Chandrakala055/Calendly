@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>➕ Book a Consultation Slot</h1>
+
+{% if error %}
+  <div style="background:#fdecea;border:1px solid #f44336;padding:14px;border-radius:6px;color:#b71c1c;margin-bottom:16px;">
+    ❌ Error: {{ error }}
+  </div>
+{% endif %}
+
+<!-- Step 1: Select studio and load slots -->
+<div style="background:white;border:1px solid #ddd;border-radius:8px;padding:24px;margin-bottom:20px;">
+  <h2 style="font-size:16px;margin-bottom:16px;color:#333;">Step 1: Choose Studio & Load Slots</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="load_slots">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <select name="city_id" required style="padding:8px 14px;border:1px solid #ccc;border-radius:6px;font-size:14px;min-width:200px;">
+        <option value="">-- Select Studio City --</option>
+        {% for studio in studios %}
+          <option value="{{ studio.city_id }}" {% if selected_studio and selected_studio.city_id == studio.city_id %}selected{% endif %}>
+            {{ studio.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" style="padding:8px 20px;background:#417690;color:white;border:none;border-radius:6px;cursor:pointer;">
+        Load Available Slots
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if selected_studio and slots %}
+<!-- Step 2: Select a slot and fill details -->
+<div style="background:white;border:1px solid #ddd;border-radius:8px;padding:24px;">
+  <h2 style="font-size:16px;margin-bottom:8px;color:#333;">Step 2: Select Slot & Enter Details</h2>
+  <div style="background:#e8f5e9;border:1px solid #a5d6a7;padding:10px 16px;border-radius:6px;margin-bottom:20px;">
+    <strong>📍 {{ selected_studio.name }}</strong> — {{ selected_studio.address }}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm_booking">
+    <input type="hidden" name="city_id" value="{{ selected_studio.city_id }}">
+
+    <label style="display:block;font-weight:bold;margin-bottom:6px;">Select a Time Slot *</label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:20px;">
+      {% for slot in slots %}
+        <label style="border:1px solid #ddd;border-radius:6px;padding:10px 14px;cursor:pointer;
+                      display:flex;align-items:center;gap:10px;background:#fafafa;">
+          <input type="radio" name="start_time" value="{{ slot.start_time_utc }}" required>
+          <span style="font-size:13px;">{{ slot.display }}</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div>
+        <label style="display:block;font-weight:bold;margin-bottom:6px;">Invitee Full Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Priya Sharma"
+               style="width:100%;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:14px;">
+      </div>
+      <div>
+        <label style="display:block;font-weight:bold;margin-bottom:6px;">Invitee Email *</label>
+        <input type="email" name="email" required placeholder="e.g. priya@example.com"
+               style="width:100%;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:14px;">
+      </div>
+    </div>
+
+    <button type="submit"
+            style="padding:10px 28px;background:#28a745;color:white;border:none;border-radius:6px;
+                   font-size:15px;font-weight:bold;cursor:pointer;">
+      ✅ Confirm Booking
+    </button>
+  </form>
+</div>
+{% elif selected_studio %}
+  <div style="padding:20px;color:#888;">No slots available in the next 7 days for {{ selected_studio.name }}.</div>
+{% endif %}
+{% endblock %}

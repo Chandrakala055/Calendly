@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>📅 Available Slots</h1>
+
+<form method="get">
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:wrap;">
+    <select name="studio" style="padding:8px 14px;border:1px solid #ccc;border-radius:6px;font-size:14px;">
+      <option value="">-- Select Studio --</option>
+      {% for studio in studios %}
+        <option value="{{ studio.city_id }}" {% if selected_studio and selected_studio.city_id == studio.city_id %}selected{% endif %}>
+          {{ studio.name }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" style="padding:8px 20px;background:#417690;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">
+      Load Slots
+    </button>
+    {% if selected_studio %}
+      <a href="{% url 'admin:book_slot' %}?studio={{ selected_studio.city_id }}"
+         style="padding:8px 20px;background:#28a745;color:white;border-radius:6px;text-decoration:none;font-size:14px;">
+        ➕ Book a Slot
+      </a>
+    {% endif %}
+  </div>
+</form>
+
+{% if error %}
+  <div style="background:#fdecea;border:1px solid #f44336;padding:14px;border-radius:6px;color:#b71c1c;margin-bottom:16px;">
+    ❌ Error: {{ error }}
+  </div>
+{% endif %}
+
+{% if selected_studio %}
+  <div style="background:#e8f5e9;border:1px solid #a5d6a7;padding:14px;border-radius:6px;margin-bottom:20px;">
+    <strong>📍 {{ selected_studio.name }}</strong><br>
+    <span style="color:#555;">{{ selected_studio.address }}</span>
+  </div>
+
+  {% if slots %}
+    <p style="color:#555;margin-bottom:12px;">Showing next 14 days of available slots ({{ slots|length }} slots found):</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;">
+      {% for slot in slots %}
+        <div style="border:1px solid #ddd;border-radius:8px;padding:12px 16px;
+                    background:white;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:14px;">{{ slot.display }}</span>
+          <a href="{% url 'admin:book_slot' %}?studio={{ selected_studio.city_id }}&slot={{ slot.start_time_utc }}"
+             style="padding:5px 12px;background:#417690;color:white;border-radius:4px;
+                    text-decoration:none;font-size:12px;white-space:nowrap;margin-left:10px;">
+            Book
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:#888;">No available slots found in the next 14 days for this studio.</p>
+  {% endif %}
+{% else %}
+  <p style="color:#888;">Select a studio above to view available slots.</p>
+{% endif %}
+{% endblock %}
